@@ -1,6 +1,7 @@
 # Dados de partidas
 statsbombpy>=1.13
 pandas>=2.0
+requests>=2.31
 
 # API
 fastapi>=0.110
