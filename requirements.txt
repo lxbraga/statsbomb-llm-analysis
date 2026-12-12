@@ -1,0 +1,20 @@
+# Dados de partidas
+statsbombpy>=1.13
+pandas>=2.0
+
+# API
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+
+# Interface e agente
+streamlit>=1.35
+langchain>=0.2
+plotly>=5.20
+
+# Configuração
+python-dotenv>=1.0
+
+# Testes
+pytest>=8.0
+httpx>=0.27
