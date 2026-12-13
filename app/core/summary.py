@@ -70,8 +70,22 @@ def format_match_facts(key_events: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+PERIOD_NAMES = {
+    1: "1º tempo",
+    2: "2º tempo",
+    3: "1º tempo da prorrogação",
+    4: "2º tempo da prorrogação",
+}
+
+
 def _bullets(items: List[Dict[str, Any]], render) -> List[str]:
-    return [f"- {item['clock']} {item['team']}: {render(item)}" for item in items]
+    # O período vai escrito ao lado do minuto para o LLM não confundir,
+    # por exemplo, um cartão aos 90+5' com um lance da prorrogação.
+    return [
+        f"- {item['clock']} ({PERIOD_NAMES.get(item.get('period'), 'período não informado')}) "
+        f"{item['team']}: {render(item)}"
+        for item in items
+    ]
 
 
 def _goal_line(goal: Dict[str, Any]) -> str:

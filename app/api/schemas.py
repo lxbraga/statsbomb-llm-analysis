@@ -4,6 +4,8 @@ from typing import Dict, List, Optional
 
 from pydantic import BaseModel, Field, PositiveInt, model_validator
 
+from app.core.narration import NarrationStyle
+
 
 # --- Entradas ---------------------------------------------------------------
 
@@ -27,6 +29,14 @@ class PlayerProfileRequest(BaseModel):
         if has_id == has_name:
             raise ValueError("Informe exatamente um entre player_id e player_name")
         return self
+
+
+class NarrationRequest(BaseModel):
+    match_id: PositiveInt = Field(description="ID da partida nos dados abertos da StatsBomb", examples=[3788741])
+    style: NarrationStyle = Field(
+        default=NarrationStyle.FORMAL,
+        description="formal (técnico e objetivo), humoristico (descontraído) ou tecnico (análise detalhada)",
+    )
 
 
 # --- Saída de /match_summary ------------------------------------------------
@@ -92,6 +102,15 @@ class MatchSummaryResponse(BaseModel):
     score: str = Field(description='Placar em texto, ex.: "Turkey 0 x 3 Italy"')
     summary: str = Field(description="Resumo da partida gerado pelo LLM")
     key_events: KeyEvents
+
+
+# --- Saída de /narration ----------------------------------------------------
+
+class NarrationResponse(BaseModel):
+    match_id: int
+    style: NarrationStyle
+    score: str = Field(description='Placar em texto, ex.: "Turkey 0 x 3 Italy"')
+    narration: str = Field(description="Narração gerada pelo LLM no estilo escolhido")
 
 
 # --- Saída de /player_profile -----------------------------------------------

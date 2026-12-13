@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from langchain_core.language_models import FakeListChatModel
 
 from app.api import main
-from app.api.main import app, get_summary_llm
+from app.api.main import app, get_llm_factory, get_summary_llm
 from app.core.data import MatchNotFoundError
 from app.core.llm import LLMNotConfiguredError
 
@@ -143,6 +143,56 @@ def test_openai_errors_become_http_errors(monkeypatch, error, status):
     monkeypatch.setattr(main, "summarize_match", raise_error(error))
 
     assert client.post("/match_summary", json={"match_id": 7}).status_code == status
+
+
+# --- /narration -------------------------------------------------------------
+
+def use_fake_factory(temperatures):
+    """Troca a fábrica de LLM por uma falsa que anota a temperatura pedida."""
+    def factory(temperature):
+        temperatures.append(temperature)
+        return FakeListChatModel(responses=["Narração de teste."])
+    app.dependency_overrides[get_llm_factory] = lambda: factory
+
+
+@pytest.mark.parametrize("style, temperature", [
+    ("formal", 0.3), ("humoristico", 0.8), ("tecnico", 0.3),
+])
+def test_narration_uses_style_temperature(style, temperature):
+    temperatures = []
+    use_fake_factory(temperatures)
+
+    response = client.post("/narration", json={"match_id": 7, "style": style})
+
+    assert response.status_code == 200
+    assert response.json() == {"match_id": 7, "style": style, "score": "Time A 1 x 0 Time B",
+                               "narration": "Narração de teste."}
+    assert temperatures == [temperature]
+
+
+def test_narration_defaults_to_formal():
+    use_fake_factory([])
+
+    assert client.post("/narration", json={"match_id": 7}).json()["style"] == "formal"
+
+
+@pytest.mark.parametrize("payload", [
+    {"match_id": 7, "style": "poetico"},
+    {"match_id": 7, "style": "humorístico"},
+    {"style": "formal"},
+])
+def test_narration_validates_input(payload):
+    use_fake_factory([])
+
+    assert client.post("/narration", json=payload).status_code == 422
+
+
+def test_narration_without_openai_key_is_503():
+    def factory(temperature):
+        raise LLMNotConfiguredError("sem chave")
+    app.dependency_overrides[get_llm_factory] = lambda: factory
+
+    assert client.post("/narration", json={"match_id": 7}).status_code == 503
 
 
 # --- /player_profile --------------------------------------------------------

@@ -14,11 +14,11 @@ def key_events(**overrides):
             {"id": 2, "name": "Time B", "goals": 1},
         ],
         "goals": [
-            {"clock": "10'", "team": "Time A", "player": "João", "assist": "Ana", "kind": "jogada"},
-            {"clock": "52'", "team": "Time A", "player": "Bruno", "assist": None, "kind": "gol contra"},
+            {"period": 1, "clock": "10'", "team": "Time A", "player": "João", "assist": "Ana", "kind": "jogada"},
+            {"period": 2, "clock": "52'", "team": "Time A", "player": "Bruno", "assist": None, "kind": "gol contra"},
         ],
-        "cards": [{"clock": "90+2'", "team": "Time B", "player": "Diego", "card": "vermelho"}],
-        "substitutions": [{"clock": "60'", "team": "Time B", "player_out": "Carlos",
+        "cards": [{"period": 2, "clock": "90+2'", "team": "Time B", "player": "Diego", "card": "vermelho"}],
+        "substitutions": [{"period": 2, "clock": "60'", "team": "Time B", "player_out": "Carlos",
                            "player_in": "Pedro", "reason": "tática"}],
         "penalty_shootout": None,
     }
@@ -31,12 +31,22 @@ def test_facts_describe_score_winner_and_events():
 
     assert "Placar: Time A 3 x 1 Time B" in facts
     assert "Resultado: vitória de Time A no tempo regulamentar" in facts
-    assert "- 10' Time A: João (jogada), assistência de Ana" in facts
-    assert "- 52' Time A: Bruno (gol contra)" in facts
-    assert "- 90+2' Time B: Diego (cartão vermelho)" in facts
+    assert "- 10' (1º tempo) Time A: João (jogada), assistência de Ana" in facts
+    assert "- 52' (2º tempo) Time A: Bruno (gol contra)" in facts
+    assert "- 90+2' (2º tempo) Time B: Diego (cartão vermelho)" in facts
     assert "Total de cartões: Time A 0 amarelos; Time B 0 amarelos e 1 vermelho" in facts
-    assert "- 60' Time B: sai Carlos, entra Pedro (tática)" in facts
+    assert "- 60' (2º tempo) Time B: sai Carlos, entra Pedro (tática)" in facts
     assert "pênaltis" not in facts
+
+
+def test_facts_name_extra_time_periods():
+    facts = format_match_facts(key_events(cards=[
+        {"period": 3, "clock": "105'", "team": "Time A", "player": "João", "card": "amarelo"},
+        {"period": 4, "clock": "112'", "team": "Time B", "player": "Diego", "card": "amarelo"},
+    ]))
+
+    assert "- 105' (1º tempo da prorrogação) Time A: João (cartão amarelo)" in facts
+    assert "- 112' (2º tempo da prorrogação) Time B: Diego (cartão amarelo)" in facts
 
 
 def test_facts_for_draw_with_penalty_shootout():
