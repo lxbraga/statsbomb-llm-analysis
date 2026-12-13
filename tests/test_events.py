@@ -168,6 +168,7 @@ def test_penalty_shootout_does_not_change_score(builder):
 
     assert [t["goals"] for t in result["teams"]] == [1, 1]
     assert len(result["goals"]) == 2
+    assert result["extra_time"] is False
     assert result["penalty_shootout"] == {
         "score": {"Time A": 1, "Time B": 0},
         "kicks": [
@@ -175,6 +176,12 @@ def test_penalty_shootout_does_not_change_score(builder):
             {"team": "Time B", "player": "Carlos Souza", "scored": False},
         ],
     }
+
+
+def test_extra_time_detected_from_periods(builder):
+    builder.add("Half Start", HOME, period=3, minute=90)
+
+    assert extract_key_events(builder.match())["extra_time"] is True
 
 
 @pytest.mark.parametrize("period, minute, expected", [

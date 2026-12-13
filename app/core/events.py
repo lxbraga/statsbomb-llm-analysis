@@ -77,6 +77,7 @@ def extract_key_events(match_data: Dict[str, Any]) -> Dict[str, Any]:
         "cards": [{"period", "minute", "clock", "team", "player", "card"}],
         "substitutions": [{"period", "minute", "clock", "team",
                            "player_out", "player_in", "reason"}],
+        "extra_time": bool (se houve prorrogação),
         "penalty_shootout": None ou {"score": {time: gols},
                                     "kicks": [{"team", "player", "scored"}]},
       }
@@ -188,5 +189,6 @@ def extract_key_events(match_data: Dict[str, Any]) -> Dict[str, Any]:
         "goals": sorted(goals, key=by_clock),
         "cards": sorted(cards, key=by_clock),
         "substitutions": sorted(substitutions, key=by_clock),
+        "extra_time": any(event["period"] in (3, 4) for event in events),
         "penalty_shootout": penalty_shootout,
     }
