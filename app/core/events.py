@@ -52,7 +52,7 @@ def _player_names(lineups: List[Dict[str, Any]]) -> Dict[int, str]:
     return names
 
 
-def _teams_in_order(events: List[Dict[str, Any]], lineups: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def teams_in_order(events: List[Dict[str, Any]], lineups: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Os dois times, na ordem em que aparecem os eventos de escalação."""
     order = []
     for event in events:
@@ -85,7 +85,7 @@ def extract_key_events(match_data: Dict[str, Any]) -> Dict[str, Any]:
     events = match_data["events"]
     lineups = match_data["lineups"]
     names = _player_names(lineups)
-    teams = _teams_in_order(events, lineups)
+    teams = teams_in_order(events, lineups)
     by_id = {event["id"]: event for event in events}
 
     def player_name(event: Dict[str, Any]) -> Optional[str]:
