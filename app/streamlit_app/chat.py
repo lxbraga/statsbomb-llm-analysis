@@ -9,6 +9,7 @@ from langgraph.errors import GraphRecursionError
 
 from app.core.agent import ask_agent, build_agent
 from app.core.llm import LLMNotConfiguredError
+from app.streamlit_app.llm_errors import MISSING_KEY, openai_error_message
 
 EXAMPLE_QUESTIONS = [
     "Quem deu mais passes?",
@@ -61,12 +62,8 @@ def _ask(agent, question: str, history: List[Dict[str, Any]]) -> Dict[str, Any]:
         return ask_agent(agent, question, past)
     except GraphRecursionError:
         message = "O agente não chegou a uma resposta. Tente reformular a pergunta."
-    except openai.AuthenticationError:
-        message = "A OpenAI recusou a chave configurada no .env (OPENAI_API_KEY)."
-    except openai.RateLimitError:
-        message = "Limite de uso da OpenAI atingido. Espere um pouco e tente de novo."
-    except openai.APIError:
-        message = "Falha ao falar com a OpenAI. Tente de novo em instantes."
+    except openai.APIError as error:
+        message = openai_error_message(error)
     return {"answer": None, "error": message, "steps": []}
 
 
@@ -78,7 +75,7 @@ def show_chat(match_id: int, match_data: Dict[str, Any]) -> None:
     try:
         agent = load_agent(match_id, match_data)
     except LLMNotConfiguredError:
-        st.info("Para usar o agente, preencha OPENAI_API_KEY no arquivo .env e reinicie o app.")
+        st.info(MISSING_KEY)
         return
 
     # Uma conversa por partida: trocar de partida não mistura as perguntas.

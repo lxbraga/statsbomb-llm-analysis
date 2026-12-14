@@ -7,7 +7,7 @@ exclusão dos pênaltis, filtros da busca e os erros que voltam ao agente.
 import pytest
 
 from app.core.agent_tools import build_match_tools
-from app.core.queries import QueryError, compare_players, find_events, rank_players
+from app.core.queries import QueryError, compare_players, event_table, find_events, rank_players
 
 A = {"id": 1, "name": "Italy"}
 B = {"id": 2, "name": "England"}
@@ -105,6 +105,19 @@ def test_no_occurrences_gives_empty_ranking():
 def test_invalid_parameters(kwargs, message):
     with pytest.raises(QueryError, match=message):
         rank_players(MATCH, **kwargs)
+
+
+# --- event_table ------------------------------------------------------------
+
+def test_event_table_skips_shootout_and_keeps_position():
+    match = {**MATCH, "events": [{**shot(11, 1, 20, "Goal"), "location": [110.0, 38.5]},
+                                 *MATCH["events"]]}
+    rows = event_table(match)
+
+    assert len(rows) == len(MATCH["events"]) + 1 - 2  # sem os 2 pênaltis da disputa
+    first = rows[0]
+    assert (first["player"], first["x"], first["y"], first["goal"]) == ("Jorginho", 110.0, 38.5, True)
+    assert (rows[1]["x"], rows[1]["goal"]) == (None, False)
 
 
 # --- find_events ------------------------------------------------------------

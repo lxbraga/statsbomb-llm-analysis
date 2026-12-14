@@ -243,25 +243,46 @@ def find_events(
         events = [e for e in events if e["minute"] <= minute_to]
 
     names = _display_names(match_data)
-
-    def player_name(event: Event) -> Optional[str]:
-        player = event.get("player")
-        return names.get(player["id"], player["name"]) if player else None
-
     return {
         "total": len(events),
-        "events": [
-            {
-                "clock": format_clock(e["period"], e["minute"]),
-                "period": PERIOD_NAMES[e["period"]],
-                "type": _type(e),
-                "team": e["team"]["name"],
-                "player": player_name(e),
-                "detail": _describe(e),
-            }
-            for e in events[:max(0, limit)]
-        ],
+        "events": [_event_row(e, names) for e in events[:max(0, limit)]],
     }
+
+
+def _event_row(event: Event, names: Dict[int, str]) -> Dict[str, Any]:
+    player = event.get("player")
+    return {
+        "clock": format_clock(event["period"], event["minute"]),
+        "period": PERIOD_NAMES[event["period"]],
+        "type": _type(event),
+        "team": event["team"]["name"],
+        "player": names.get(player["id"], player["name"]) if player else None,
+        "detail": _describe(event),
+    }
+
+
+def event_table(match_data: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Todos os eventos de jogo, um por linha, para filtros e gráficos da interface.
+
+    Além das colunas de find_events, traz o minuto como número, o período
+    como número, o ID do jogador e a posição no campo (x, y), quando há.
+    As coordenadas são as da StatsBomb: campo de 120 x 80, com cada time
+    atacando da esquerda para a direita.
+    """
+    names = _display_names(match_data)
+    rows = []
+    for event in _match_events(match_data, None):
+        location = event.get("location") or [None, None]
+        rows.append({
+            **_event_row(event, names),
+            "minute": event["minute"],
+            "period_number": event["period"],
+            "player_id": (event.get("player") or {}).get("id"),
+            "x": location[0],
+            "y": location[1],
+            "goal": _type(event) == "Shot" and event["shot"]["outcome"]["name"] == "Goal",
+        })
+    return rows
 
 
 # --- comparação -------------------------------------------------------------

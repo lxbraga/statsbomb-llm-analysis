@@ -50,8 +50,10 @@ def test_shows_selected_match_from_catalog():
 
     assert app.title[0].value == "Time A 1 x 0 Time B"
     assert app.sidebar.caption[0].value == "ID selecionado: 7"
-    assert [tab.label for tab in app.tabs] == ["Eventos-chave", "Estatísticas dos times", "Jogador",
-                                         "Perguntar ao agente"]
+    assert [tab.label for tab in app.tabs] == [
+        "Eventos-chave", "Explorar eventos", "Estatísticas dos times", "Jogador",
+        "Comparar jogadores", "Resumo e narração", "Perguntar ao agente",
+    ]
     goals = app.dataframe[0].value
     assert goals.iloc[0]["Jogador"] == "João"
     assert goals.iloc[0]["Assistência"] == "Ana Costa"
@@ -60,13 +62,13 @@ def test_shows_selected_match_from_catalog():
 def test_player_tab_shows_profile():
     app = run_app()
 
-    assert app.main.radio[0].options == ["Time A", "Time B"]
-    assert app.subheader[-1].value == "João"
+    assert app.radio(key="player_team").options == ["Time A", "Time B"]
+    assert "João" in [s.value for s in app.subheader]
     metrics = {m.label: m.value for m in app.metric}
     assert metrics["Gols"] == "1"
 
-    app.main.selectbox[0].select_index(1).run()
-    assert app.subheader[-1].value == "Ana Costa"
+    app.selectbox(key="player").select_index(1).run()
+    assert "Ana Costa" in [s.value for s in app.subheader]
     assert {m.label: m.value for m in app.metric}["Assistências"] == "1"
 
 

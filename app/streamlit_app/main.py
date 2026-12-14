@@ -19,9 +19,12 @@ from app.core.catalog import list_competitions, list_matches, match_label  # noq
 from app.core.data import MatchNotFoundError, get_match_data  # noqa: E402
 from app.core.events import extract_key_events  # noqa: E402
 from app.core.players import list_players, player_profile  # noqa: E402
+from app.core.queries import QueryError, compare_players, event_table  # noqa: E402
 from app.core.stats import team_stats  # noqa: E402
+from app.streamlit_app import explore  # noqa: E402
 from app.streamlit_app import formatting as fmt  # noqa: E402
 from app.streamlit_app.chat import show_chat  # noqa: E402
+from app.streamlit_app.texts import show_texts  # noqa: E402
 
 DEFAULT_MATCH_ID = 3795506  # final da Euro 2020: Itália x Inglaterra
 DEFAULT_COMPETITION = ("UEFA Euro", "2020")
@@ -51,6 +54,7 @@ def load_match(match_id: int):
         "key_events": extract_key_events(match_data),
         "stats": team_stats(match_data),
         "players": list_players(match_data),
+        "events": explore.events_frame(event_table(match_data)),
     }
 
 
@@ -141,14 +145,14 @@ def show_team_stats(stats):
 
 
 def show_player(match_data, players, teams):
-    team = st.radio("Time", teams, horizontal=True)
+    team = st.radio("Time", teams, horizontal=True, key="player_team")
     include_bench = st.checkbox("Mostrar quem não entrou em campo")
     options = [p for p in players if p["team"] == team and (p["played"] or include_bench)]
     if not options:
         st.info("Nenhum jogador para mostrar.")
         return
 
-    player = st.selectbox("Jogador", options, format_func=fmt.player_option_label)
+    player = st.selectbox("Jogador", options, format_func=fmt.player_option_label, key="player")
     profile = player_profile(match_data, player["player_id"])
 
     st.subheader(profile["name"])
@@ -163,6 +167,83 @@ def show_player(match_data, players, teams):
 
     if profile["cards"]:
         st.write("Cartões: " + ", ".join(f"{c['card']} ({c['clock']})" for c in profile["cards"]))
+
+
+def show_explorer(events, players, teams):
+    """Todos os eventos da partida, com filtros, mapa do campo e gráficos."""
+    types = sorted(events["type"].unique(), key=explore.type_label)
+    default_types = [t for t in ("Shot",) if t in types]
+    last_minute = int(events["minute"].max())
+    periods = sorted(events["period_number"].unique())
+    period_names = dict(zip(events["period_number"], events["period"]))
+    played = [p for p in players if p["played"]]
+
+    left, right = st.columns(2)
+    chosen_types = left.multiselect("Tipos de evento", types, default=default_types,
+                                    format_func=explore.type_label,
+                                    placeholder="Todos os tipos")
+    chosen_teams = right.multiselect("Times", teams, placeholder="Os dois times")
+    left, middle, right = st.columns([2, 2, 3])
+    player = left.selectbox("Jogador", [None] + played,
+                            format_func=lambda p: "Todos" if p is None
+                            else f"{p['name']} ({p['team']})")
+    chosen_periods = middle.multiselect("Períodos", periods, format_func=period_names.get,
+                                        placeholder="Todos os períodos")
+    minutes = right.slider("Minutos", 0, last_minute, (0, last_minute))
+
+    filtered = explore.filter_events(
+        events, types=chosen_types, teams=chosen_teams,
+        player_id=player["player_id"] if player else None,
+        periods=chosen_periods, minutes=minutes,
+    )
+    st.write(f"**{len(filtered)}** eventos encontrados.")
+    if filtered.empty:
+        return
+
+    st.plotly_chart(explore.pitch_map(filtered, teams))
+    st.caption(f"{teams[0]} ataca para a direita e {teams[1]} para a esquerda. "
+               "Estrelas são gols. Eventos sem posição no campo não aparecem no mapa.")
+    left, right = st.columns(2)
+    with left:
+        st.markdown("**Eventos por tipo**")
+        st.plotly_chart(explore.events_by_type_chart(filtered, teams))
+    with right:
+        st.markdown("**Eventos ao longo do jogo**")
+        st.plotly_chart(explore.events_over_time_chart(filtered, teams))
+    st.dataframe(explore.events_display_table(filtered), hide_index=True)
+
+
+def show_comparison(match_data, players):
+    """Dois jogadores quaisquer da partida, lado a lado."""
+    played = [p for p in players if p["played"]]
+    if len(played) < 2:
+        st.info("A partida não tem jogadores suficientes para comparar.")
+        return
+
+    def label(p):
+        return f"{p['name']} ({p['team']})"
+
+    left, right = st.columns(2)
+    first = left.selectbox("Primeiro jogador", played, format_func=label, key="compare_a")
+    others = [p for p in played if p["player_id"] != first["player_id"]]
+    second = right.selectbox("Segundo jogador", others, format_func=label, key="compare_b")
+
+    try:
+        comparison = compare_players(match_data, first["player_id"], second["player_id"])
+    except QueryError as error:
+        st.warning(str(error))
+        return
+
+    a, b = comparison["players"]
+    for column, profile in zip((left, right), (a, b)):
+        role = "titular" if profile["started"] else "reserva"
+        column.caption(" · ".join([", ".join(profile["positions"]) or "posição não informada",
+                                   role, f"{profile['minutes_played']} min"]))
+
+    st.plotly_chart(explore.comparison_chart(comparison))
+    st.caption("Cada barra divide a estatística entre os dois jogadores; o número é o valor real. "
+               "Os totais dependem dos minutos jogados.")
+    st.dataframe(explore.comparison_table(comparison), hide_index=True)
 
 
 # --- página -----------------------------------------------------------------
@@ -183,16 +264,24 @@ def main():
     key_events = match["key_events"]
     show_header(key_events)
 
-    events_tab, stats_tab, player_tab, agent_tab = st.tabs(
-        ["Eventos-chave", "Estatísticas dos times", "Jogador", "Perguntar ao agente"]
-    )
+    teams = [team["name"] for team in key_events["teams"]]
+    (events_tab, explore_tab, stats_tab, player_tab, compare_tab, texts_tab,
+     agent_tab) = st.tabs([
+        "Eventos-chave", "Explorar eventos", "Estatísticas dos times", "Jogador",
+        "Comparar jogadores", "Resumo e narração", "Perguntar ao agente",
+    ])
     with events_tab:
         show_key_events(key_events)
+    with explore_tab:
+        show_explorer(match["events"], match["players"], teams)
     with stats_tab:
         show_team_stats(match["stats"])
     with player_tab:
-        teams = [team["name"] for team in key_events["teams"]]
         show_player(match["data"], match["players"], teams)
+    with compare_tab:
+        show_comparison(match["data"], match["players"])
+    with texts_tab:
+        show_texts(match_id, match["data"], key_events)
     with agent_tab:
         show_chat(match_id, match["data"])
 
