@@ -71,17 +71,29 @@ def events_frame(rows: List[Dict[str, Any]]) -> pd.DataFrame:
     return frame
 
 
+HIGHLIGHTS = {"goals": "Só gols", "cards": "Só cartões"}
+
+
 def filter_events(
     frame: pd.DataFrame,
+    highlight: Optional[str] = None,
     types: Sequence[str] = (),
     teams: Sequence[str] = (),
     player_id: Optional[int] = None,
     periods: Sequence[int] = (),
     minutes: Optional[Tuple[int, int]] = None,
 ) -> pd.DataFrame:
-    """Aplica os filtros da tela. Uma lista vazia significa "sem filtro"."""
+    """Aplica os filtros da tela. Uma lista vazia significa "sem filtro".
+
+    highlight ("goals" ou "cards") troca o filtro de tipos: gols e cartões
+    não são tipos de evento próprios nos dados da StatsBomb.
+    """
     mask = pd.Series(True, index=frame.index)
-    if types:
+    if highlight == "goals":
+        mask &= frame["goal"]
+    elif highlight == "cards":
+        mask &= frame["card"].notna()
+    elif types:
         mask &= frame["type"].isin(types)
     if teams:
         mask &= frame["team"].isin(teams)
@@ -162,22 +174,31 @@ def _pitch_shapes() -> List[Dict[str, Any]]:
 
 
 def pitch_map(frame: pd.DataFrame, teams: List[str], max_points: int = 1500) -> go.Figure:
-    """Mapa do campo com os eventos filtrados; gols aparecem como estrelas."""
+    """Mapa do campo com os eventos filtrados; gols são estrelas e cartões, quadrados."""
     placed = pitch_coordinates(frame, teams[0])
     if len(placed) > max_points:
         placed = placed.sample(max_points, random_state=0)
     fig = go.Figure()
+    kinds = {
+        "goal": placed["goal"],
+        "card": placed["card"].notna() & ~placed["goal"],
+        "other": placed["card"].isna() & ~placed["goal"],
+    }
+    styles = {"other": ("circle", 8, 0.7), "goal": ("star", 18, 0.9), "card": ("square", 12, 0.9)}
     for color, team in zip(TEAM_COLORS, teams):
-        # Gols num traço à parte, para a legenda mostrar o símbolo comum do time.
-        for goal in (False, True):
-            rows = placed[(placed["team"] == team) & (placed["goal"] == goal)]
+        # Um traço por símbolo; o time entra na legenda uma vez só, pelo
+        # primeiro traço com pontos (o do círculo, quando há).
+        in_legend = False
+        for kind, (symbol, size, opacity) in styles.items():
+            rows = placed[(placed["team"] == team) & kinds[kind]]
+            show = not in_legend and not rows.empty
+            in_legend = in_legend or show
             hover = (rows["clock"] + " (" + rows["period"] + ")<br>" + rows["type_label"] + ": "
                      + rows["player"].fillna("—") + "<br>" + rows["detail"].fillna(""))
             fig.add_scatter(
-                name=team, legendgroup=team, showlegend=not goal, mode="markers",
+                name=team, legendgroup=team, showlegend=show, mode="markers",
                 x=rows["x"], y=rows["y"], text=hover, hovertemplate="%{text}<extra></extra>",
-                marker=dict(color=color, size=18 if goal else 8,
-                            symbol="star" if goal else "circle", opacity=0.9 if goal else 0.7,
+                marker=dict(color=color, size=size, symbol=symbol, opacity=opacity,
                             line=dict(width=0.5, color="white")),
             )
     fig.update_layout(
@@ -187,6 +208,24 @@ def pitch_map(frame: pd.DataFrame, teams: List[str], max_points: int = 1500) -> 
         # y cresce para baixo nos dados da StatsBomb.
         yaxis=dict(range=[PITCH_WIDTH + 4, -4], visible=False, scaleanchor="x"),
     )
+    return fig
+
+
+# --- ranking de jogadores ---------------------------------------------------
+
+def ranking_chart(ranking: Dict[str, Any], teams: List[str]) -> go.Figure:
+    """Barras horizontais com o ranking de queries.rank_players, na cor do time."""
+    colors = dict(zip(teams, TEAM_COLORS))
+    rows = list(reversed(ranking["ranking"]))  # o primeiro colocado fica no topo
+    fig = go.Figure()
+    fig.add_bar(
+        y=[f"{r['player']} " for r in rows], x=[r["value"] for r in rows], orientation="h",
+        marker_color=[colors.get(r["team"], "#7f7f7f") for r in rows],
+        text=[r["value"] for r in rows], textposition="outside", cliponaxis=False,
+        hovertext=[r["team"] for r in rows], hovertemplate="%{y}(%{hovertext}): %{x}<extra></extra>",
+    )
+    fig.update_layout(height=40 * len(rows) + 60, margin=dict(t=10, b=10, l=10, r=30),
+                      xaxis=dict(title=ranking["label"].capitalize()))
     return fig
 
 

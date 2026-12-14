@@ -17,9 +17,9 @@ import streamlit as st  # noqa: E402
 
 from app.core.catalog import list_competitions, list_matches, match_label  # noqa: E402
 from app.core.data import MatchNotFoundError, get_match_data  # noqa: E402
-from app.core.events import extract_key_events  # noqa: E402
+from app.core.events import PERIOD_NAMES, SHOOTOUT_PERIOD, extract_key_events  # noqa: E402
 from app.core.players import list_players, player_profile  # noqa: E402
-from app.core.queries import QueryError, compare_players, event_table  # noqa: E402
+from app.core.queries import STATS, QueryError, compare_players, event_table, rank_players  # noqa: E402
 from app.core.stats import team_stats  # noqa: E402
 from app.streamlit_app import explore  # noqa: E402
 from app.streamlit_app import formatting as fmt  # noqa: E402
@@ -139,9 +139,31 @@ def show_key_events(key_events):
 
 
 def show_team_stats(stats):
+    st.subheader("Times")
     st.plotly_chart(fmt.team_stats_chart(stats))
     st.dataframe(fmt.team_stats_table(stats))
     st.caption("Posse estimada pela proporção de passes de cada time.")
+
+
+def show_ranking(match_data, teams):
+    """Quem fez mais de cada estatística, por período e por time."""
+    st.subheader("Ranking de jogadores")
+    left, middle, right = st.columns(3)
+    stat = left.selectbox("Estatística", list(STATS), format_func=lambda k: STATS[k]["label"].capitalize())
+    periods = sorted({e["period"] for e in match_data["events"]} - {SHOOTOUT_PERIOD})
+    period = middle.selectbox("Período", [None, *periods],
+                              format_func=lambda p: "Partida inteira" if p is None else PERIOD_NAMES[p])
+    team = right.selectbox("Time", [None, *teams], format_func=lambda t: t or "Os dois times")
+
+    ranking = rank_players(match_data, stat, period=period, team=team, top=10)
+    if not ranking["ranking"]:
+        st.write(f"Ninguém registrou {ranking['label']} nesse recorte.")
+        return
+    leaders = ranking["leaders"]
+    best = ranking["ranking"][0]["value"]
+    who = leaders[0] if len(leaders) == 1 else "empate entre " + ", ".join(leaders)
+    st.write(f"Mais {ranking['label']}: **{who}** ({best}).")
+    st.plotly_chart(explore.ranking_chart(ranking, teams))
 
 
 def show_player(match_data, players, teams):
@@ -178,10 +200,13 @@ def show_explorer(events, players, teams):
     period_names = dict(zip(events["period_number"], events["period"]))
     played = [p for p in players if p["played"]]
 
+    highlight = st.radio("Mostrar", [None, *explore.HIGHLIGHTS], horizontal=True,
+                         format_func=lambda h: "Tipos escolhidos" if h is None
+                         else explore.HIGHLIGHTS[h])
     left, right = st.columns(2)
     chosen_types = left.multiselect("Tipos de evento", types, default=default_types,
                                     format_func=explore.type_label,
-                                    placeholder="Todos os tipos")
+                                    placeholder="Todos os tipos", disabled=highlight is not None)
     chosen_teams = right.multiselect("Times", teams, placeholder="Os dois times")
     left, middle, right = st.columns([2, 2, 3])
     player = left.selectbox("Jogador", [None] + played,
@@ -192,7 +217,7 @@ def show_explorer(events, players, teams):
     minutes = right.slider("Minutos", 0, last_minute, (0, last_minute))
 
     filtered = explore.filter_events(
-        events, types=chosen_types, teams=chosen_teams,
+        events, highlight=highlight, types=chosen_types, teams=chosen_teams,
         player_id=player["player_id"] if player else None,
         periods=chosen_periods, minutes=minutes,
     )
@@ -202,7 +227,8 @@ def show_explorer(events, players, teams):
 
     st.plotly_chart(explore.pitch_map(filtered, teams))
     st.caption(f"{teams[0]} ataca para a direita e {teams[1]} para a esquerda. "
-               "Estrelas são gols. Eventos sem posição no campo não aparecem no mapa.")
+               "Estrelas são gols e quadrados, cartões. "
+               "Eventos sem posição no campo não aparecem no mapa.")
     left, right = st.columns(2)
     with left:
         st.markdown("**Eventos por tipo**")
@@ -267,7 +293,7 @@ def main():
     teams = [team["name"] for team in key_events["teams"]]
     (events_tab, explore_tab, stats_tab, player_tab, compare_tab, texts_tab,
      agent_tab) = st.tabs([
-        "Eventos-chave", "Explorar eventos", "Estatísticas dos times", "Jogador",
+        "Eventos-chave", "Explorar eventos", "Estatísticas", "Jogador",
         "Comparar jogadores", "Resumo e narração", "Perguntar ao agente",
     ])
     with events_tab:
@@ -276,6 +302,7 @@ def main():
         show_explorer(match["events"], match["players"], teams)
     with stats_tab:
         show_team_stats(match["stats"])
+        show_ranking(match["data"], teams)
     with player_tab:
         show_player(match["data"], match["players"], teams)
     with compare_tab:

@@ -7,7 +7,7 @@ São usadas pelas ferramentas do agente e pela interface.
 
 from typing import Any, Callable, Dict, List, Optional
 
-from app.core.events import PERIOD_NAMES, SHOOTOUT_PERIOD, format_clock
+from app.core.events import CARD_KINDS, PERIOD_NAMES, SHOOTOUT_PERIOD, format_clock
 from app.core.players import (
     DRIBBLE_COMPLETED,
     SHOT_ON_TARGET,
@@ -261,11 +261,25 @@ def _event_row(event: Event, names: Dict[int, str]) -> Dict[str, Any]:
     }
 
 
+def _is_goal(event: Event) -> bool:
+    if _type(event) == "Own Goal Against":
+        return True
+    return _type(event) == "Shot" and event["shot"]["outcome"]["name"] == "Goal"
+
+
+def _card(event: Event) -> Optional[str]:
+    card = (event.get("foul_committed") or event.get("bad_behaviour") or {}).get("card")
+    return CARD_KINDS.get(card["name"], card["name"]) if card else None
+
+
 def event_table(match_data: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Todos os eventos de jogo, um por linha, para filtros e gráficos da interface.
 
     Além das colunas de find_events, traz o minuto como número, o período
-    como número, o ID do jogador e a posição no campo (x, y), quando há.
+    como número, o ID do jogador, a posição no campo (x, y), quando há, e
+    marca gols ("goal", inclusive gols contra) e cartões ("card": amarelo,
+    segundo amarelo ou vermelho), que nos dados ficam dentro de outros
+    eventos (finalização, falta, indisciplina).
     As coordenadas são as da StatsBomb: campo de 120 x 80, com cada time
     atacando da esquerda para a direita.
     """
@@ -280,7 +294,8 @@ def event_table(match_data: Dict[str, Any]) -> List[Dict[str, Any]]:
             "player_id": (event.get("player") or {}).get("id"),
             "x": location[0],
             "y": location[1],
-            "goal": _type(event) == "Shot" and event["shot"]["outcome"]["name"] == "Goal",
+            "goal": _is_goal(event),
+            "card": _card(event),
         })
     return rows
 

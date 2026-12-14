@@ -109,15 +109,21 @@ def test_invalid_parameters(kwargs, message):
 
 # --- event_table ------------------------------------------------------------
 
-def test_event_table_skips_shootout_and_keeps_position():
-    match = {**MATCH, "events": [{**shot(11, 1, 20, "Goal"), "location": [110.0, 38.5]},
-                                 *MATCH["events"]]}
-    rows = event_table(match)
+def test_event_table_skips_shootout_and_marks_goals_and_cards():
+    extra = [
+        {**shot(11, 1, 20, "Goal"), "location": [110.0, 38.5]},
+        ev("Own Goal Against", 20, 1, 21),
+        ev("Foul Committed", 20, 1, 22, foul_committed={"card": {"name": "Second Yellow"}}),
+        ev("Bad Behaviour", 10, 1, 23, bad_behaviour={"card": {"name": "Red Card"}}),
+    ]
+    rows = event_table({**MATCH, "events": extra + MATCH["events"]})
 
-    assert len(rows) == len(MATCH["events"]) + 1 - 2  # sem os 2 pênaltis da disputa
-    first = rows[0]
-    assert (first["player"], first["x"], first["y"], first["goal"]) == ("Jorginho", 110.0, 38.5, True)
-    assert (rows[1]["x"], rows[1]["goal"]) == (None, False)
+    assert len(rows) == len(extra) + len(MATCH["events"]) - 2  # sem os 2 pênaltis da disputa
+    marks = [(r["player"], r["goal"], r["card"]) for r in rows[:5]]
+    assert marks == [("Jorginho", True, None), ("Harry Kane", True, None),
+                     ("Harry Kane", False, "segundo amarelo"),
+                     ("Lorenzo Insigne", False, "vermelho"), ("Lorenzo Insigne", False, None)]
+    assert (rows[0]["x"], rows[0]["y"], rows[1]["x"]) == (110.0, 38.5, None)
 
 
 # --- find_events ------------------------------------------------------------
