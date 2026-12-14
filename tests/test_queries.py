@@ -159,3 +159,11 @@ def test_tools_return_errors_to_the_agent_instead_of_raising():
     assert "Pelé" in tools["player_stats"].invoke({"player": "Pelé"})["erro"]
     ambiguous = tools["compare_two_players"].invoke({"player_a": "o", "player_b": "Kane"})
     assert ambiguous["candidatos"]
+
+
+def test_ranking_restricted_to_named_players_includes_zeros():
+    result = rank_players(MATCH, "shots", period=2, players=["Insigne", "Kane"])
+
+    assert [(r["player"], r["value"]) for r in result["ranking"]] == [("Harry Kane", 3), ("Lorenzo Insigne", 0)]
+    assert result["leaders"] == ["Harry Kane"]
+    assert rank_players(MATCH, "tackles", players=["Insigne", "Kane"])["leaders"] == []

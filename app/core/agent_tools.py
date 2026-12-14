@@ -50,31 +50,40 @@ def build_match_tools(match_data: Dict[str, Any]) -> List[BaseTool]:
     @tool
     @_friendly_errors
     def match_overview() -> Dict[str, Any]:
-        """Placar, gols (autor, assistência, minuto), cartões, substituições, prorrogação e
-        disputa de pênaltis. Use primeiro para se situar na partida e saber os nomes dos times."""
+        """Placar e a lista COMPLETA de gols (autor, assistência, minuto), cartões,
+        substituições, prorrogação e disputa de pênaltis. Use para se situar na partida, saber os
+        nomes dos times e responder perguntas sobre gols, cartões e substituições."""
         return extract_key_events(match_data)
 
     @tool
     @_friendly_errors
     def team_statistics() -> List[Dict[str, Any]]:
-        """Estatísticas coletivas de cada time na partida inteira: finalizações, no alvo, passes,
-        passes certos, acerto de passe, posse estimada, escanteios, faltas e impedimentos."""
+        """Totais de cada TIME (não de jogadores) na partida inteira: finalizações, no alvo,
+        passes, passes certos, acerto de passe, posse estimada, escanteios, faltas e impedimentos.
+        Para perguntas sobre jogadores ("quem deu mais passes?"), use rank_players_by_stat."""
         return team_stats(match_data)
 
     @tool
     @_friendly_errors
     def rank_players_by_stat(
-        stat: str, period: Optional[int] = None, team: Optional[str] = None, top: int = 5
+        stat: str,
+        period: Optional[int] = None,
+        team: Optional[str] = None,
+        top: int = 5,
+        players: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
-        """Ranking dos jogadores numa estatística. Responde perguntas como "quem deu mais passes?"
-        ou "quem finalizou mais no primeiro tempo?". "leaders" lista todos os empatados em primeiro.
+        """Ranking de JOGADORES numa estatística. É a ferramenta para perguntas "quem ... mais?",
+        como "quem deu mais passes?" ou "qual jogador finalizou mais no primeiro tempo?".
+        "leaders" lista todos os empatados em primeiro.
 
         stat: uma destas chaves: {stats}.
         period: opcional; {periods}. Sem período = partida inteira (sem a disputa de pênaltis).
         team: opcional; nome do time como aparece em match_overview (ex.: "Italy").
         top: quantos jogadores listar.
+        players: opcional; restringe o ranking a jogadores específicos (nomes ou partes), para
+        perguntas como "qual dos dois fez mais desarmes no 2º tempo?". Todos aparecem, mesmo com zero.
         """
-        return rank_players(match_data, stat, period=period, team=team, top=top)
+        return rank_players(match_data, stat, period=period, team=team, top=top, players=players)
 
     @tool
     @_friendly_errors

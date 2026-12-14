@@ -126,21 +126,34 @@ def rank_players(
     period: Optional[int] = None,
     team: Optional[str] = None,
     top: int = 5,
+    players: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """Jogadores com mais ocorrências de uma estatística.
 
     "leaders" traz todos os empatados no primeiro lugar, para a resposta
-    não esconder um empate. Jogadores com zero ficam de fora.
+    não esconder um empate. Sem "players", jogadores com zero ficam de fora.
+
+    players: restringe o ranking a estes jogadores (nome ou parte dele),
+    para perguntas como "qual dos dois desarmou mais no 2º tempo?". Todos
+    eles aparecem no resultado, inclusive com zero.
     """
     if stat not in STATS:
         raise QueryError(f"Estatística inválida: '{stat}'. Opções: {', '.join(STATS)}.")
     team_name = _resolve_team(match_data, team)
     count: Callable[[Event], bool] = STATS[stat]["count"]
+    events = _match_events(match_data, period)
 
     totals: Dict[int, Dict[str, Any]] = {}
-    for event in _match_events(match_data, period):
+    for found in (find_player(match_data, name) for name in players or []):
+        totals[found["player_id"]] = {"player_id": found["player_id"], "player": found["player_name"],
+                                      "team": found["team"], "value": 0}
+    only = set(totals) if players else None
+
+    for event in events:
         player = event.get("player")
         if not player or (team_name and event["team"]["name"] != team_name) or not count(event):
+            continue
+        if only is not None and player["id"] not in only:
             continue
         row = totals.setdefault(player["id"], {"player_id": player["id"], "player": player["name"],
                                                "team": event["team"]["name"], "value": 0})
@@ -156,8 +169,8 @@ def rank_players(
         "label": STATS[stat]["label"],
         "period": PERIOD_NAMES.get(period, "partida inteira"),
         "team": team_name or "os dois times",
-        "leaders": [r["player"] for r in ranking if r["value"] == best],
-        "ranking": ranking[:max(1, top)],
+        "leaders": [r["player"] for r in ranking if r["value"] == best and best > 0],
+        "ranking": ranking if players else ranking[:max(1, top)],
     }
 
 

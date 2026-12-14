@@ -21,6 +21,7 @@ from app.core.events import extract_key_events  # noqa: E402
 from app.core.players import list_players, player_profile  # noqa: E402
 from app.core.stats import team_stats  # noqa: E402
 from app.streamlit_app import formatting as fmt  # noqa: E402
+from app.streamlit_app.chat import show_chat  # noqa: E402
 
 DEFAULT_MATCH_ID = 3795506  # final da Euro 2020: Itália x Inglaterra
 DEFAULT_COMPETITION = ("UEFA Euro", "2020")
@@ -182,7 +183,9 @@ def main():
     key_events = match["key_events"]
     show_header(key_events)
 
-    events_tab, stats_tab, player_tab = st.tabs(["Eventos-chave", "Estatísticas dos times", "Jogador"])
+    events_tab, stats_tab, player_tab, agent_tab = st.tabs(
+        ["Eventos-chave", "Estatísticas dos times", "Jogador", "Perguntar ao agente"]
+    )
     with events_tab:
         show_key_events(key_events)
     with stats_tab:
@@ -190,6 +193,8 @@ def main():
     with player_tab:
         teams = [team["name"] for team in key_events["teams"]]
         show_player(match["data"], match["players"], teams)
+    with agent_tab:
+        show_chat(match_id, match["data"])
 
 
 main()

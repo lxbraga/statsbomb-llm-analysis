@@ -50,7 +50,8 @@ def test_shows_selected_match_from_catalog():
 
     assert app.title[0].value == "Time A 1 x 0 Time B"
     assert app.sidebar.caption[0].value == "ID selecionado: 7"
-    assert [tab.label for tab in app.tabs] == ["Eventos-chave", "Estatísticas dos times", "Jogador"]
+    assert [tab.label for tab in app.tabs] == ["Eventos-chave", "Estatísticas dos times", "Jogador",
+                                         "Perguntar ao agente"]
     goals = app.dataframe[0].value
     assert goals.iloc[0]["Jogador"] == "João"
     assert goals.iloc[0]["Assistência"] == "Ana Costa"
