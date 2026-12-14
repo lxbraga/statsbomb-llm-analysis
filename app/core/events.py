@@ -14,6 +14,14 @@ SHOOTOUT_PERIOD = 5
 # acréscimos como "45+2'" ou "90+5'".
 PERIOD_END_MINUTE = {1: 45, 2: 90, 3: 105, 4: 120}
 
+PERIOD_NAMES = {
+    1: "1º tempo",
+    2: "2º tempo",
+    3: "1º tempo da prorrogação",
+    4: "2º tempo da prorrogação",
+    5: "disputa de pênaltis",
+}
+
 GOAL_KINDS = {
     "Open Play": "jogada",
     "Penalty": "pênalti",

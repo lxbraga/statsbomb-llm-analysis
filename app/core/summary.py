@@ -10,6 +10,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
+from app.core.events import PERIOD_NAMES
 from app.core.llm import get_llm
 
 SYSTEM_PROMPT = """Você é um jornalista esportivo brasileiro.
@@ -68,14 +69,6 @@ def format_match_facts(key_events: Dict[str, Any]) -> str:
     lines.extend(_bullets(key_events["substitutions"], _substitution_line) or ["- nenhuma"])
 
     return "\n".join(lines)
-
-
-PERIOD_NAMES = {
-    1: "1º tempo",
-    2: "2º tempo",
-    3: "1º tempo da prorrogação",
-    4: "2º tempo da prorrogação",
-}
 
 
 def _bullets(items: List[Dict[str, Any]], render) -> List[str]:

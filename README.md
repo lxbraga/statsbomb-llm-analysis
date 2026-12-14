@@ -25,3 +25,17 @@ source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 ```
+
+## Como rodar
+
+API (FastAPI), com a documentação interativa em http://localhost:8000/docs:
+
+```bash
+uvicorn app.api.main:app --reload
+```
+
+Interface (Streamlit), a partir da raiz do projeto:
+
+```bash
+streamlit run app/streamlit_app/main.py
+```
