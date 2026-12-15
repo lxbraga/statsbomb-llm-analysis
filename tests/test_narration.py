@@ -58,8 +58,9 @@ def test_format_team_stats():
     text = format_team_stats(team_stats(match()))
 
     assert text.splitlines()[0] == (
-        "- Time A: 2 finalizações (1 no alvo), 3 passes (100.0% de acerto), "
-        "posse estimada 75.0%, 1 escanteios, 0 faltas, 0 impedimentos"
+        "- Time A: 2 finalizações (1 no alvo), 3 passes tentados, dos quais 3 certos "
+        "(100.0% de acerto), posse estimada 75.0%, 1 escanteios, 0 faltas cometidas, "
+        "0 impedimentos"
     )
 
 

@@ -19,7 +19,12 @@ Escreva um resumo claro e amigável de uma partida de futebol em português do B
 Regras:
 - Use somente os fatos fornecidos; não invente lances, jogadores ou números.
 - Não descreva como foi a jogada de um gol nem avalie o desempenho dos times:
-  os fatos não trazem essa informação.
+  os fatos não trazem essa informação. Nada de adjetivos de avaliação como
+  "convincente", "sólida", "dominante" ou "eficiente": conte o que aconteceu.
+- Não invente contexto que não está nos fatos: público, clima, estádio,
+  ambiente ou expectativa.
+- Só cite assistência quando ela aparece nos fatos; um gol marcado
+  "sem assistência" não teve assistência.
 - Ao falar de quantidades (gols, cartões), use os totais informados; não conte
   por conta própria.
 - A competição e a fase do torneio não são informadas: não fale em título,
@@ -85,6 +90,9 @@ def _goal_line(goal: Dict[str, Any]) -> str:
     text = f"{goal['player']} ({goal['kind']})"
     if goal["assist"]:
         text += f", assistência de {goal['assist']}"
+    elif goal["kind"] != "gol contra":
+        # Escrito por extenso: sem a linha, o LLM às vezes inventava uma assistência.
+        text += ", sem assistência"
     return text
 
 
