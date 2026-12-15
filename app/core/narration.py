@@ -39,9 +39,10 @@ O humor está na forma de contar; os fatos continuam exatamente os fornecidos.""
         "temperature": 0.3,
         "instructions": """Estilo TÉCNICO: análise detalhada, como um analista de desempenho.
 Use as estatísticas dos times (finalizações, acerto de passes, posse
-estimada, escanteios, faltas) para explicar o jogo, relacione os
-números com o placar e comente o efeito das substituições e cartões
-no andamento da partida. Pode usar listas curtas quando ajudar.""",
+estimada, escanteios, faltas) para explicar o jogo e relacione os
+números com o placar. Cite quando ocorreram as substituições e os
+cartões, sem afirmar efeitos que os dados não mostram. Pode usar
+listas curtas quando ajudar.""",
     },
 }
 
@@ -54,6 +55,14 @@ Regras para todos os estilos:
 - Sobre cada gol, os dados trazem só minuto, autor, tipo e assistência: não
   descreva como a jogada foi construída nem como foi a finalização
   (nada de "jogada bem trabalhada", "chute de longe", "driblou a defesa").
+- Só cite assistência quando ela aparece nos fatos; um gol marcado
+  "sem assistência" não teve assistência.
+- Use cada número exatamente como informado e com o mesmo significado:
+  passes tentados não são passes certos, faltas não são cartões. O estilo
+  muda a forma de contar, nunca os números.
+- Não invente contexto (público, clima, estádio, ambiente, expectativa) nem
+  emoções, nervosismo ou intenções dos jogadores, e não afirme que um lance
+  causou outro: os dados não mostram isso.
 - A competição e a fase do torneio não são informadas: não fale em título,
   classificação ou eliminação.
 - Use os nomes dos times em português quando houver tradução consagrada
@@ -81,8 +90,10 @@ def format_team_stats(stats: List[Dict[str, Any]]) -> str:
         possession = f"{row['possession']}%" if row["possession"] is not None else "-"
         lines.append(
             f"- {row['team']}: {row['shots']} finalizações ({row['shots_on_target']} no alvo), "
-            f"{row['passes']} passes ({accuracy} de acerto), posse estimada {possession}, "
-            f"{row['corners']} escanteios, {row['fouls']} faltas, {row['offsides']} impedimentos"
+            f"{row['passes']} passes tentados, dos quais {row['passes_completed']} certos "
+            f"({accuracy} de acerto), posse estimada {possession}, "
+            f"{row['corners']} escanteios, {row['fouls']} faltas cometidas, "
+            f"{row['offsides']} impedimentos"
         )
     return "\n".join(lines)
 

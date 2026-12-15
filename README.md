@@ -134,7 +134,7 @@ curl -X POST http://localhost:8000/match_summary \
 {
   "match_id": 3788741,
   "score": "Turkey 0 x 3 Italy",
-  "summary": "A Itália venceu a Turquia por 3 a 0 em uma partida convincente. O primeiro gol veio aos 52 minutos, com um gol contra de Merih Demiral. Ciro Immobile ampliou a vantagem aos 65 minutos, e Lorenzo Insigne fechou o placar aos 78 minutos, com assistência de Immobile. ...",
+  "summary": "A Itália venceu a Turquia por 3 a 0 em uma partida realizada no tempo regulamentar. O primeiro gol foi marcado por Merih Demiral, que fez um gol contra aos 52 minutos do segundo tempo. Ciro Immobile ampliou a vantagem aos 65 minutos, seguido por Lorenzo Insigne, que fez o terceiro gol aos 78 minutos, com assistência de Immobile. ...",
   "key_events": {
     "goals": [
       {"clock": "52'", "team": "Italy", "player": "Merih Demiral", "kind": "gol contra", "...": "..."},
@@ -180,9 +180,8 @@ curl -X POST http://localhost:8000/narration \
 
 Trecho da narração:
 
-> O primeiro gol veio com uma ajuda inusitada: Merih Demiral, o "pianista" da defesa turca,
-> decidiu dar uma de maestro e fez um gol contra aos 52 minutos. Se tivesse um prêmio para
-> "gol mais altruísta", ele ganharia fácil!
+> No segundo tempo, Merih Demiral, o zagueirão turco, decidiu dar uma ajudinha para o time da
+> bota e mandou a bola para o fundo da própria rede aos 52 minutos.
 
 Os estilos aceitos são `formal`, `humoristico` e `tecnico`. O técnico usa também as
 estatísticas dos times, como finalizações, posse estimada e acerto de passes.
@@ -195,7 +194,7 @@ Na aba "Perguntar ao agente", com a mesma partida:
 |---|---|---|
 | Quem deu mais passes na partida? | `rank_players_by_stat` | Giorgio Chiellini, com 84 passes. |
 | Qual jogador teve mais finalizações no primeiro tempo? | `rank_players_by_stat` | Ciro Immobile, com 4 finalizações. |
-| Compare Insigne e Immobile | `compare_two_players` | Os dois perfis lado a lado, com quem leva vantagem em cada estatística. |
+| Compare Insigne e Immobile | `player_stats` (duas vezes) | Os dois perfis lado a lado e um resumo de quem levou vantagem. |
 
 A interface mostra, abaixo de cada resposta, as ferramentas que o agente chamou e o que cada
 uma devolveu.
@@ -223,11 +222,11 @@ Na barra lateral, escolha a partida pela competição ou pelo ID. As abas:
   período), porque as escalações da StatsBomb não são confiáveis para isso.
 - **Posse de bola:** é estimada pela proporção de passes de cada time, porque a StatsBomb não
   informa a posse.
-- **Erros do LLM:** o LLM recebe só fatos verificados, mas às vezes ainda erra ou enfeita o
-  texto. Nos exemplos, ele atribuiu a um gol uma assistência que não existiu e descreveu uma
-  jogada que os dados não detalham; os dois casos estão anotados em
-  [docs/exemplos.md](docs/exemplos.md). As abas de eventos e de estatísticas mostram os fatos,
-  para conferência.
+- **Erros do LLM:** o LLM recebe só fatos verificados, e os prompts proíbem inventar números,
+  assistências, contexto e intenções. Mesmo assim, as narrações às vezes interpretam além dos
+  dados (por exemplo, "desempenho abaixo do esperado"). Os trechos assim estão anotados em
+  [docs/exemplos.md](docs/exemplos.md), onde todos os números foram conferidos com os dados.
+  As abas de eventos e de estatísticas mostram os fatos, para conferência.
 - **Respostas do agente:** podem variar entre execuções. A regra do prompt é que todo número
   venha de uma ferramenta, e a interface mostra cada consulta feita, para conferência.
 

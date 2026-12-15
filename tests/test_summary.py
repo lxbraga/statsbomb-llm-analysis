@@ -16,6 +16,7 @@ def key_events(**overrides):
         "goals": [
             {"period": 1, "clock": "10'", "team": "Time A", "player": "João", "assist": "Ana", "kind": "jogada"},
             {"period": 2, "clock": "52'", "team": "Time A", "player": "Bruno", "assist": None, "kind": "gol contra"},
+            {"period": 2, "clock": "70'", "team": "Time A", "player": "Lucas", "assist": None, "kind": "pênalti"},
         ],
         "cards": [{"period": 2, "clock": "90+2'", "team": "Time B", "player": "Diego", "card": "vermelho"}],
         "substitutions": [{"period": 2, "clock": "60'", "team": "Time B", "player_out": "Carlos",
@@ -32,7 +33,9 @@ def test_facts_describe_score_winner_and_events():
     assert "Placar: Time A 3 x 1 Time B" in facts
     assert "Resultado: vitória de Time A no tempo regulamentar" in facts
     assert "- 10' (1º tempo) Time A: João (jogada), assistência de Ana" in facts
-    assert "- 52' (2º tempo) Time A: Bruno (gol contra)" in facts
+    assert "- 52' (2º tempo) Time A: Bruno (gol contra)\n" in facts
+    # Sem assistência escrito por extenso, para o LLM não inventar uma.
+    assert "- 70' (2º tempo) Time A: Lucas (pênalti), sem assistência" in facts
     assert "- 90+2' (2º tempo) Time B: Diego (cartão vermelho)" in facts
     assert "Total de cartões: Time A 0 amarelos; Time B 0 amarelos e 1 vermelho" in facts
     assert "- 60' (2º tempo) Time B: sai Carlos, entra Pedro (tática)" in facts

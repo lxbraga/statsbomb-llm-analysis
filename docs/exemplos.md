@@ -4,6 +4,9 @@ Saídas reais, geradas com a partida **3788741** (Turquia 0 x 3 Itália, abertur
 e o modelo `gpt-4o-mini`. Os textos do LLM variam a cada chamada; os números e os eventos
 vêm dos dados e não mudam.
 
+Todos os números e nomes citados nos textos abaixo foram conferidos com os dados. Trechos em
+que o LLM interpreta além dos dados estão anotados logo depois de cada texto.
+
 O README traz versões curtas destes exemplos.
 
 ## Dados brutos: `get_match_data`
@@ -72,7 +75,7 @@ Saída (status 200; `substitutions` encurtado):
 {
   "match_id": 3788741,
   "score": "Turkey 0 x 3 Italy",
-  "summary": "A Itália venceu a Turquia por 3 a 0 em uma partida convincente. O primeiro gol veio aos 52 minutos, com um gol contra de Merih Demiral. Ciro Immobile ampliou a vantagem aos 65 minutos, e Lorenzo Insigne fechou o placar aos 78 minutos, com assistência de Immobile.\n\nA Turquia recebeu dois cartões amarelos, um para Caglar Söyüncü aos 87 minutos e outro para Halil Dervişoğlu aos 89 minutos. A partida teve várias substituições, mas a Itália se destacou com uma atuação sólida, garantindo a vitória no tempo regulamentar.",
+  "summary": "A Itália venceu a Turquia por 3 a 0 em uma partida realizada no tempo regulamentar. O primeiro gol foi marcado por Merih Demiral, que fez um gol contra aos 52 minutos do segundo tempo. Ciro Immobile ampliou a vantagem aos 65 minutos, seguido por Lorenzo Insigne, que fez o terceiro gol aos 78 minutos, com assistência de Immobile. \n\nDurante a partida, a Turquia recebeu dois cartões amarelos, um para Caglar Söyüncü aos 87 minutos e outro para Halil Dervişoğlu aos 89 minutos. As equipes realizaram várias substituições ao longo do jogo, mas não houve cartões vermelhos ou disputa de pênaltis.",
   "key_events": {
     "teams": [
       {
@@ -222,37 +225,37 @@ O campo `narration` da saída, em cada estilo:
 
 ### Formal
 
-> A partida entre Turquia e Itália, realizada em um ambiente de expectativa, culminou em uma vitória convincente para a equipe italiana, que venceu por 3 a 0 no tempo regulamentar. O jogo foi marcado por um domínio claro da Itália, que apresentou um desempenho superior em termos de posse de bola e finalizações.
+> A partida entre Turquia e Itália, realizada no tempo regulamentar, terminou com uma vitória convincente da seleção italiana pelo placar de 3 a 0. O jogo teve um domínio claro da Itália, que se destacou em termos de posse de bola e finalizações.
 >
-> O primeiro gol da partida ocorreu aos 52 minutos, quando Merih Demiral, jogador da Turquia, acabou marcando um gol contra, colocando a Itália em vantagem. A partir desse momento, a equipe italiana consolidou seu controle sobre o jogo. Aos 65 minutos, Ciro Immobile ampliou a vantagem, anotando o segundo gol para a Itália. A assistência foi crucial, pois Immobile conseguiu finalizar com precisão, demonstrando a força do ataque italiano.
+> O primeiro gol da partida ocorreu aos 52 minutos do segundo tempo, quando Merih Demiral, da Turquia, marcou um gol contra, colocando a Itália em vantagem. A partir desse momento, a equipe italiana continuou a pressionar e ampliou a diferença aos 65 minutos com Ciro Immobile, que anotou o segundo gol sem assistência. A Itália não se contentou e, aos 78 minutos, Lorenzo Insigne marcou o terceiro gol, com assistência de Ciro Immobile.
 >
-> O terceiro gol veio aos 78 minutos, novamente com a participação de Ciro Immobile, que forneceu a assistência para Lorenzo Insigne, que não hesitou em marcar e selar o placar em 3 a 0. A Turquia, apesar de suas tentativas, não conseguiu finalizar com eficácia, registrando apenas três finalizações, todas sem direção ao gol.
+> No que diz respeito às estatísticas, a Turquia teve um desempenho abaixo do esperado, com apenas 3 finalizações, nenhuma delas no alvo. A equipe turca tentou 390 passes, acertando 307, o que representa uma taxa de acerto de 78,7%. Em contraste, a Itália foi mais eficiente, com 24 finalizações, sendo 8 no alvo, e uma taxa de acerto de passes de 86,2%, ao completar 577 de 669 tentativas.
 >
-> No que diz respeito aos cartões, a Turquia recebeu dois cartões amarelos nos minutos finais da partida, com Caglar Söyüncü e Halil Dervişoğlu sendo advertidos. A Itália, por sua vez, não recebeu nenhum cartão, evidenciando a disciplina da equipe durante o confronto. Com um total de 24 finalizações e 669 passes, a Itália demonstrou um controle notável do jogo, enquanto a Turquia, com apenas 390 passes e 36,8% de posse de bola, lutou para se impor em campo.
+> O jogo também teve momentos de indisciplina, com a Turquia recebendo dois cartões amarelos, um para Caglar Söyüncü aos 87 minutos e outro para Halil Dervişoğlu aos 89 minutos. A Itália, por sua vez, não recebeu cartões durante a partida. As substituições realizadas por ambas as equipes ao longo do jogo foram táticas, visando melhorar o desempenho em campo. A vitória da Itália reflete seu controle e eficiência durante toda a partida.
 
-*Erro do LLM neste exemplo: diz que o gol de Immobile aos 65' teve assistência, mas os dados não trazem assistência nesse gol.*
+*Interpretação do LLM, não dos dados: "desempenho abaixo do esperado" (os dados não trazem expectativa) e "visando melhorar o desempenho em campo" (nem a intenção das substituições).*
 
 ### Humorístico
 
-> E a partida começou com a Turquia tentando mostrar serviço, mas a Itália, ah, essa estava no modo "chegar de mansinho, mas com garra". No final, não teve jeito: com um placar de 3 a 0, parecia mais um passeio de domingo na praça do que um jogo de futebol!
+> Eita, que jogo, meus amigos! A Itália foi para o campo e fez bonito, como um chef que sabe preparar um prato de massa ao ponto perfeito. O placar? Turkey 0 x 3 Italy! E vamos lá, porque essa história do “gol contra” já começou com uma bela trapalhada! No segundo tempo, Merih Demiral, o zagueirão turco, decidiu dar uma ajudinha para o time da bota e mandou a bola para o fundo da própria rede aos 52 minutos. O que é um gol contra para quem já comeu um quilo de macarrão, não é mesmo?
 >
-> O primeiro gol veio com uma ajuda inusitada: Merih Demiral, o "pianista" da defesa turca, decidiu dar uma de maestro e fez um gol contra aos 52 minutos. Se tivesse um prêmio para "gol mais altruísta", ele ganharia fácil! E não parou por aí. Ciro Immobile, que nem precisa de microfone, fez questão de aparecer no show e, aos 65 minutos, mandou um para as redes. Para a alegria da torcida italiana, ele deixou claro que não estava de brincadeira.
+> Mas a Itália não se contentou com a ajudinha do adversário e, como quem diz “pode vir mais”, Ciro Immobile resolveu fazer seu nome aos 65 minutos, numa jogada que nem precisa de assistência, porque o cara é fera! E para fechar com chave de ouro, Lorenzo Insigne fez a festa da torcida italiana aos 78, com uma assistência de ninguém menos que Immobile, que já estava pensando em fazer uma dupla de comédia com o amigo.
 >
-> E para fechar com chave de ouro, Lorenzo Insigne, o "pequeno grande" da Itália, aos 78 minutos, fez um gol com assistência de Immobile. O que foi isso? Um verdadeiro "toma lá, dá cá" de quem estava se divertindo em campo! Já a Turquia, coitada, só conseguiu fazer duas faltas em cima do orgulho e levou dois cartões amarelos, como quem tenta arrumar a casa depois da festa. No final, a posse de bola foi quase um "te peguei, te perdi" – 36% para a Turquia e 63% para a Itália. 
+> Agora, olhem só para a Turquia, que tentou, tentou, mas só conseguiu fazer 3 finalizações, todas erradas – é, nem a reza ajudou! Enquanto isso, a Itália bombardearam o gol turco com 24 finalizações, sendo 8 no alvo. É como tentar acertar um pênalti na baliza com uma venda nos olhos, mas o goleiro italiano estava mais seguro que cofre de banco. E no quesito passes, os turcos até tentaram se aproximar, mas a Itália ficou com a posse de bola como um amante que não quer soltar o braço da amada: 63,2% para os azuis e 36,8% para os vermelhos.
 >
-> E assim, meus amigos, a Azzurra saiu com a vitória sem nem suar a camisa, enquanto a Turquia saiu com a sensação de que o jogo foi uma verdadeira "goleada" de humor. E quem sabe no próximo jogo eles não tragam um pouco mais de emoção e menos cartões?
+> Ah, e não podemos esquecer dos cartões! A Turquia levou dois amarelos, o que é sempre a cereja do bolo numa partida assim. Caglar Söyüncü e Halil Dervişoğlu fizeram a festa dos árbitros com cartões no finalzinho, enquanto os italianos, com a calma de quem sabe que está na roda da fortuna, não viram nenhum cartão. No fim, a Itália mostrou que é a verdadeira chefona na cozinha do futebol e deixou a Turquia sonhando com um tempero mais forte para a próxima vez!
 
 ### Técnico
 
-> A partida entre Turquia e Itália terminou com uma vitória convincente da seleção italiana por 3 a 0, evidenciando a superioridade técnica e tática do time europeu. A Itália dominou a posse de bola, com 63,2% contra apenas 36,8% da Turquia, o que reflete um controle efetivo do jogo. Além disso, os italianos foram muito mais eficientes em suas finalizações, com 24 tentativas, sendo 8 delas no alvo, enquanto a Turquia não conseguiu acertar nenhuma das suas 3 finalizações.
+> A partida entre Turquia e Itália terminou com uma vitória convincente da seleção italiana por 3 a 0. A Itália dominou o jogo em termos de posse de bola e finalizações, refletindo sua superioridade em campo. Com 63,2% de posse estimada, os italianos foram mais eficazes na construção de jogadas, registrando 24 finalizações, sendo 8 delas no alvo. Em contraste, a Turquia teve dificuldades ofensivas, com apenas 3 finalizações e nenhuma delas acertando o gol.
 >
-> O primeiro gol da partida veio aos 52 minutos, quando Merih Demiral, da Turquia, marcou um gol contra, colocando a Itália em vantagem. Esse momento foi crucial, pois desestabilizou a equipe turca, que já enfrentava dificuldades em criar jogadas ofensivas. A partir desse ponto, a Itália se aproveitou do nervosismo do adversário e ampliou a vantagem com um gol de Ciro Immobile aos 65 minutos, que foi resultado de uma jogada bem construída. O terceiro gol, marcado por Lorenzo Insigne aos 78 minutos, teve a assistência de Immobile, mostrando a boa conexão entre os atacantes italianos.
+> O primeiro gol da partida ocorreu aos 52 minutos, quando Merih Demiral, da Turquia, marcou um gol contra, colocando a Itália em vantagem. A partir daí, a equipe italiana continuou a pressionar e ampliou a vantagem aos 65 minutos, com Ciro Immobile anotando o segundo gol, sem assistência. O terceiro gol veio aos 78 minutos, quando Lorenzo Insigne, após uma jogada, recebeu a assistência de Immobile e finalizou para o fundo da rede.
 >
-> As substituições realizadas por ambas as equipes no segundo tempo foram táticas e visavam ajustar o desempenho em campo. A Turquia fez quatro mudanças, mas não conseguiu alterar o rumo da partida, continuando a sofrer com a pressão italiana. Já a Itália, ao fazer suas substituições, manteve o controle do jogo e conseguiu preservar a vantagem, sem sofrer riscos. A equipe turca, por sua vez, acumulou 14 faltas e recebeu dois cartões amarelos nos minutos finais, evidenciando a frustração e a falta de controle emocional diante da pressão adversária.
+> Em termos de passes, a Itália também se destacou, completando 577 de 669 tentativas, resultando em um acerto de 86,2%. A Turquia, por sua vez, teve um desempenho razoável nos passes, com 307 de 390 tentativas certas, alcançando 78,7% de acerto. No entanto, a equipe turca não conseguiu converter esse controle de bola em oportunidades de gol efetivas.
 >
-> Em termos de passes, a Itália também se destacou, completando 669 passes com um acerto de 86,2%, enquanto a Turquia teve 390 passes e 78,7% de acerto. Essa diferença na precisão dos passes contribuiu para a fluidez do jogo italiano e a dificuldade da Turquia em se organizar defensivamente. O resultado final reflete não apenas a eficiência ofensiva da Itália, mas também a fragilidade da Turquia em lidar com a pressão e a intensidade do jogo.
+> Defensivamente, a Turquia cometeu 14 faltas e recebeu 2 cartões amarelos, um para Caglar Söyüncü aos 87 minutos e outro para Halil Dervişoğlu aos 89 minutos. A Itália, por outro lado, não recebeu cartões durante a partida, o que demonstra uma abordagem mais disciplinada. As substituições realizadas por ambas as equipes, todas táticas, ocorreram ao longo do segundo tempo, mas não alteraram o curso do jogo, que foi amplamente dominado pela seleção italiana.
 
-*Erro do LLM neste exemplo: chama o gol de Immobile de "jogada bem construída", embora o prompt proíba descrever jogadas que não estão nos dados.*
+*Interpretação do LLM, não dos dados: "mais eficazes na construção de jogadas" e "não alteraram o curso do jogo" (os dados não mostram causa e efeito).*
 
 ## Erros da API
 
@@ -324,16 +327,16 @@ o agente chamou antes de responder.
 > O jogador que teve mais finalizações no primeiro tempo foi Ciro Immobile, com 4 finalizações.
 
 **Pergunta:** Compare Insigne e Immobile  
-*(ferramentas: `compare_two_players`)*
+*(ferramentas: `player_stats`, `player_stats`)*
 
-> Aqui está a comparação entre Lorenzo Insigne e Ciro Immobile:
+> Aqui está a comparação entre Lorenzo Insigne e Ciro Immobile na partida:
 >
 > ### Lorenzo Insigne
 > - **Posição:** Ponta Esquerda
 > - **Minutos Jogados:** 81
 > - **Passes:** 64
 > - **Passes Certos:** 44
-> - **Precisão de Passes:** 68.8%
+> - **Precisão de Passe:** 68.8%
 > - **Finalizações:** 5
 > - **Finalizações no Alvo:** 2
 > - **Gols:** 1
@@ -351,7 +354,7 @@ o agente chamou antes de responder.
 > - **Minutos Jogados:** 81
 > - **Passes:** 22
 > - **Passes Certos:** 18
-> - **Precisão de Passes:** 81.8%
+> - **Precisão de Passe:** 81.8%
 > - **Finalizações:** 6
 > - **Finalizações no Alvo:** 2
 > - **Gols:** 1
@@ -359,23 +362,15 @@ o agente chamou antes de responder.
 > - **Passes Decisivos:** 2
 > - **Desarmes:** 0
 > - **Desarmes Ganhos:** 0
-> - **Intercepções:** 1
 > - **Dribles:** 1
 > - **Dribles Certos:** 1
 > - **Faltas Cometidas:** 0
 > - **Faltas Sofridas:** 1
 >
-> ### Vantagens
-> - **Passes:** Insigne
-> - **Passes Certos:** Insigne
-> - **Precisão de Passes:** Immobile
-> - **Finalizações:** Immobile
-> - **Gols:** Empate
-> - **Assistências:** Immobile
-> - **Passes Decisivos:** Insigne
-> - **Desarmes:** Insigne
-> - **Desarmes Ganhos:** Insigne
-> - **Intercepções:** Immobile
-> - **Dribles:** Insigne
+> ### Resumo
+> - **Finalizações:** Immobile (6) teve mais que Insigne (5).
+> - **Gols:** Ambos marcaram 1 gol.
+> - **Assistências:** Immobile (1) teve uma assistência, enquanto Insigne não teve.
+> - **Passes:** Insigne (64) deu significativamente mais passes que Immobile (22), mas Immobile teve uma precisão de passe maior (81.8% contra 68.8%).
 >
-> Ambos os jogadores tiveram um desempenho sólido, com Insigne se destacando em passes e desarmes, enquanto Immobile teve mais finalizações e uma assistência.
+> Se precisar de mais informações, é só avisar!
